@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校務佈告欄 · 網頁模組件</title>
+  <style>
+    /* =========================
+       校務佈告欄 網頁模組件
+       左圖 + 中 RSS 訊息 + 右圖
+       ========================= */
+    :root {
+      --accent: #06c755;
+      --accent-dark: #059a44;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --shadow: 0 4px 12px rgba(0,0,0,.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    /* ---- 模組件容器 ---- */
+    .news-module {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 200px 1fr 200px;
+      grid-template-rows: auto;
+      gap: 0;
+      min-height: 420px;
+    }
+
+    /* 左圖 */
+    .side-img {
+      position: relative;
+      background: #f0f4f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .side-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .side-img .label {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.55);
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* 中間 RSS 內容 */
+    .news-center {
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .news-header {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+    }
+    .news-header h2 {
+      font-size: 20px;
+      color: var(--accent-dark);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .news-header .count {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-left: auto;
+    }
+
+    .news-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .news-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fff;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .news-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,.06);
+      border-color: var(--accent);
+    }
+
+    .news-item a.title {
+      color: var(--accent-dark);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+      line-height: 1.45;
+    }
+    .news-item a.title:hover { text-decoration: underline; }
+
+    .news-item .meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .news-item .meta .author { font-weight: 600; color: #374151; }
+
+    .news-item .summary {
+      font-size: 13.5px;
+      color: #4b5563;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .news-item .read-more {
+      display: inline-block;
+      font-size: 12.5px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .news-item .read-more:hover { text-decoration: underline; }
+
+    .news-item .tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .news-item .tag {
+      font-size: 11px;
+      background: #eff6f3;
+      color: var(--accent-dark);
+      padding: 2px 8px;
+      border-radius: 10px;
+      border: 1px solid #b7e4c7;
+    }
+
+    /* 右圖 */
+    .side-img.right { order: 3; }
+
+    /* ---- 載入 / 空狀態 ---- */
+    .loading, .empty {
+      grid-column: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .loading span { font-size: 14px; }
+    .empty { gap: 10px; }
+    .empty h3 { color: var(--text); font-size: 16px; }
+
+    /* ---- 響應式 ---- */
+    @media (max-width: 768px) {
+      .news-module {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+        min-height: auto;
+      }
+      .side-img { height: 120px; }
+      .side-img.right { order: 3; }
+      .news-center { padding: 16px; overflow: visible; min-height: 300px; }
+      body { padding: 12px 8px; }
+    }
+
+    /* 列印友善 */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .news-module { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="news-module" id="newsModule">
+    <!-- 左圖 -->
+    <div class="side-img" aria-label="左側圖片">
+      <img src="https://klnes.tc.edu.tw/var/file/348/1348/img/2254/743125927.jpg"
+           alt="左側圖片"
+           onerror="this.style.display='none'; this.parentElement.querySelector('.label').textContent='左圖載入失敗';">
+      <div class="label">左圖</div>
+    </div>
+
+    <!-- 中間 RSS 訊息 -->
+    <div class="news-center" id="newsCenter">
+      <div class="loading"><span>載入校務佈告中…</span></div>
+    </div>
+
+    <!-- 右圖 -->
+    <div class="side-img right" aria-label="右側圖片">
+      <img src="https://klnes.tc.edu.tw/var/file/348/1348/img/2254/403573817.jpg"
+           alt="右側圖片"
+           onerror="this.style.display='none'; this.parentElement.querySelector('.label').textContent='右圖載入失敗';">
+      <div class="label">右圖</div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================
+       RSS 讀取器（無依賴純 JS）
+       ========================= */
+    (function () {
+      const RSS_URL = 'https://school.tc.edu.tw/open-message-rss/064739';
+      const CENTER = document.getElementById('newsCenter');
+
+      // 降級靜態資料（若 fetch 因 CORS 失敗時使用）
+      const FALLBACK = [
+        {
+          title: '兒童福利聯盟基金會合辦 115年度「伴你同行」失親兒少親子活動，請協助宣傳並 鼓勵正經歷失親失落，渴望尋求安心陪伴的兒童與親子組 踴躍參加，請查照。',
+          pubDate: 'Wed, 11 Nov 2026 09:51:18 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11788',
+          author: '輔導組長',
+          summary: '說明：旨揭活動訂於115年12月5日(星期六)舉辦，係以提升正經歷失親失落學生家長、主要照顧者或監護人安心陪伴的親子共學知能，透過多元體驗活動，協助失親兒少抒發情緒、增進自我認同，建立支持性陪伴關係，減少孤立與失落感，培養正向思考、合作與自我照顧能力。'
+        },
+        {
+          title: '115學年度融合教育知能「普通班特殊 需求學生情緒行為問題處遇與教學實務研習」，請貴校轉 知及鼓勵所屬教師和相關人員踴躍參加，詳如說明，請查照。',
+          pubDate: 'Wed, 11 Nov 2026 09:49:09 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11787',
+          author: '輔導組長',
+          summary: '本案係為增進普通班教師處理特殊教育學生情緒及行為問題現場處遇能力，爰規劃辦理融合教育與支持策略系列研習。時間：自115年11月25日至116年1月26日期間，共計7場次。'
+        },
+        {
+          title: '「2026年第十六屆氣候變遷國中小繪畫創作比賽得獎作品展」',
+          pubDate: 'Wed, 11 Nov 2026 09:44:42 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11786',
+          author: '訓育組長',
+          summary: '氣候變遷國中小繪畫創作比賽得獎作品展，相關附件與 PDF 檔案可於原文下載。'
+        },
+        {
+          title: '臺中市立豐東國民中學學生總量管制辦法',
+          pubDate: 'Wed, 11 Nov 2026 07:30:12 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11785',
+          author: '註冊組長',
+          summary: '檢送本校116學年度學生總量管制辦法，敬請轉知學生家長。本校因教室不足，116學年度維持實施學生總量管制。'
+        },
+        {
+          title: '臺中市立大業國民中學116學年度學生總量管制措施正式版',
+          pubDate: 'Wed, 11 Nov 2026 07:26:41 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11784',
+          author: '註冊組長',
+          summary: '本校將於116學年度辦理新生總量管制。重要期程包含資格審查通知書、繳交審查資料、正取名單公告等。'
+        },
+        {
+          title: '【欲見‧觀自在】韓國三十三觀音巡禮朝聖研習營(第二期)：首部曲營隊資訊',
+          pubDate: 'Tue, 10 Nov 2026 15:14:30 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11783',
+          author: '訓育組長',
+          summary: '韓國三十三觀音巡禮朝聖研習營第二期首部曲營隊資訊，相關 PDF 檔案可於原文下載。'
+        },
+        {
+          title: '115年度友善校園學生事務與輔導工作推動生 命教育成果研討會實施計畫1份，請各校鼓勵教師踴躍出 席並惠予公假登記及課務排代，請查照。',
+          pubDate: 'Tue, 10 Nov 2026 14:06:19 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11782',
+          author: '輔導組長',
+          summary: '活動日期：115年12月2日（星期三）上午8時30分至下午4時20分。活動地點：臺中市太平區新高國民小學。'
+        },
+        {
+          title: '本中心辦理115年新家庭中心原住民族家庭教育活動，敬請轉知所屬 單位…踴躍報名，請查照。',
+          pubDate: 'Mon, 09 Nov 2026 08:32:44 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11775',
+          author: '輔導組長',
+          summary: '活動主題：南島情緣曬幸福。活動日期：115年12月5日(星期六)。活動地點：原流新創聚落(霧峰區新生路100號)。'
+        },
+        {
+          title: '「臺中市兒童天地115學年度學童作文暨書法比賽實施 計畫」',
+          pubDate: 'Wed, 04 Nov 2026 16:01:35 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11774',
+          author: '訓育組長',
+          summary: '115學年度學童作文暨書法比賽實施計畫，相關附件可於原文下載。'
+        },
+        {
+          title: '115 學年度「愛閱家庭 親子共讀」',
+          pubDate: 'Mon, 02 Nov 2026 16:11:21 +0800',
+          link: 'https://school.tc.edu.tw/open-message/064739/view-news/11772',
+          author: '註冊組長',
+          summary: '115 學年度「愛閱家庭 親子共讀」活動 已於 11 月 1 日正式起跑。親子共讀每日至少 20 分鐘，挑戰連續 6 個月獲得榮耀獎勵。'
+        }
+      ];
+
+      function parseRSS(xmlText) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'application/xml');
+        const items = doc.querySelectorAll('item');
+        const results = [];
+        items.forEach((item) => {
+          const title = item.querySelector('title')?.textContent?.trim() || '';
+          const pubDate = item.querySelector('pubDate')?.textContent?.trim() || '';
+          const link = item.querySelector('link')?.textContent?.trim() || '';
+          const author = item.querySelector('dc\\:creator, creator')?.textContent?.trim() || '';
+          const content = item.querySelector('content\\:encoded, encoded')?.textContent?.trim() || '';
+          // 取純文字摘要（去除 HTML 標籤）
+          const tmp = document.createElement('div');
+          tmp.innerHTML = content;
+          let summary = tmp.textContent?.trim() || '';
+          summary = summary.replace(/\s+/g, ' ').slice(0, 220);
+          if (summary.length === 0) summary = title;
+          results.push({ title, pubDate, link, author, summary });
+        });
+        return results;
+      }
+
+      function formatDate(dateStr) {
+        try {
+          const d = new Date(dateStr);
+          return d.toLocaleString('zh-TW', {
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit'
+          });
+        } catch (e) { return dateStr; }
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function render(items) {
+        CENTER.innerHTML = '';
+        const header = document.createElement('div');
+        header.className = 'news-header';
+        header.innerHTML = `
+          <h2>📢 校務佈告欄</h2>
+          <span class="count">${items.length} 則公告</span>
+        `;
+        CENTER.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'news-list';
+
+        items.forEach((it) => {
+          const authorLabel = it.author ? escapeHtml(it.author) : '發布單位';
+          const itemEl = document.createElement('div');
+          itemEl.className = 'news-item';
+          itemEl.innerHTML = `
+            <a href="${escapeHtml(it.link)}" target="_blank" rel="noopener noreferrer" class="title">${escapeHtml(it.title)}</a>
+            <div class="meta"><span class="author">${authorLabel}</span> <span>· ${formatDate(it.pubDate)}</span></div>
+            <div class="summary">${escapeHtml(it.summary)}</div>
+            <a href="${escapeHtml(it.link)}" target="_blank" rel="noopener noreferrer" class="read-more">閱讀全文 →</a>
+          `;
+          list.appendChild(itemEl);
+        });
+        CENTER.appendChild(list);
+      }
+
+      function loadRSS() {
+        fetch(RSS_URL, { cache: 'no-store' })
+          .then(async (res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const text = await res.text();
+            return text;
+          })
+          .then((xmlText) => {
+            const items = parseRSS(xmlText);
+            if (items.length === 0) throw new Error('無項目');
+            render(items);
+          })
+          .catch((err) => {
+            console.warn('RSS 載入失敗，使用靜態資料:', err);
+            CENTER.innerHTML = '';
+            render(FALLBACK);
+          });
+      }
+
+      loadRSS();
+    })();
+  </script>
+
+</body>
+</html>

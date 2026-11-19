@@ -97,6 +97,10 @@ function pickDefaultVoice(lang: 'en-US' | 'zh-TW'): SpeechSynthesisVoice | undef
 /** 待播的朗讀 timer：取消時要一起清掉，避免舊的朗讀在取消後又突然開始 */
 let pendingSpeakTimer: number | null = null
 
+const IDLE_POLL_MS = 60
+const IDLE_BREATHE_MS = 250
+const MAX_WAIT_MS = 2000
+
 export function speakText(text: string, options: SpeakOptions = {}): void {
   const synth = window.speechSynthesis
   if (!synth) throw new Error('此瀏覽器不支援語音朗讀')
@@ -127,13 +131,25 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
     }
   }
 
-  // Chrome 的已知問題：cancel() 後立刻 speak() 會把開頭幾個字吃掉（引擎未釋放完），
-  // 延遲一小段時間再開始唸，第一個字才會完整。
-  pendingSpeakTimer = window.setTimeout(() => {
+  // Chrome 的已知問題：引擎釋放沒完成就 speak() 會把開頭幾個字吃掉。
+  // 連續朗讀時引擎剛唸完上一句還沒空閒，所以先等引擎 idle，再呼吸一下才開始唸。
+  const waitStart = Date.now()
+  const speakNow = () => {
     pendingSpeakTimer = null
     activeUtterance = utterance
     synth.speak(utterance)
-  }, 250)
+  }
+  const tryStart = () => {
+    pendingSpeakTimer = null
+    if (synth.speaking || synth.pending) {
+      if (Date.now() - waitStart < MAX_WAIT_MS) {
+        pendingSpeakTimer = window.setTimeout(tryStart, IDLE_POLL_MS)
+      }
+      return
+    }
+    pendingSpeakTimer = window.setTimeout(speakNow, IDLE_BREATHE_MS)
+  }
+  tryStart()
 }
 
 export function stopSpeaking(): void {
