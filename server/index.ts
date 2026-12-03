@@ -1019,22 +1019,19 @@ function handleClientMsg(conn: UserConn, raw: string): void {
       return
     }
 
-    // 機器人：被點名必回；開啟時，訊息命中自訂 FAQ 也會自動回答
-    // 私人小幫手房：房內只有房主本人（同暱稱；同一人開多個分頁也算）時，每句都視同點名，保證有回應
-    // widget 使用者的私人房一律視同已啟用（舊房間 botEnabled=false 也能回，避免外掛問話無反應）
+    // 小幫手：僅在「呼叫」時回覆（@ 開頭、提到小幫手關鍵字、或 widget 私人單人房視為已呼叫情境）
     const mention = isBotMention(text)
     const faqHit = matchFaq(text, faqs)
     const memberNicknames = new Set([...room.members.values()].map((m) => m.nickname))
     const onlyOwnerInside = memberNicknames.size === 1 && memberNicknames.has(room.ownerName ?? '')
-    const privateHelper = (room.botEnabled || conn.isWidget) && room.ownerId !== null && onlyOwnerInside
-    // 網頁版：每句都由機器人回答（不用 @）；widget 私人房維持每句必回；@ 仍可強制提問
-    const webUser = !conn.isWidget
-    if (webUser || askedByAt || room.botEnabled || mention || privateHelper) {
+    const privateHelper = conn.isWidget && room.ownerId !== null && onlyOwnerInside
+    const shouldReply = askedByAt || mention || privateHelper
+    if (shouldReply) {
       if (faqHit) {
         botReplyPublic(room, faqHit.answer)
         logBotQa(text, faqHit.answer, 'faq', conn.nickname, room.name)
-      } else if (mention || privateHelper || askedByAt || webUser) {
-        // 點名小幫手：智慧答詢（LLM，未設定則罐頭）
+      } else {
+        // 被呼叫但沒有 FAQ 命中：智慧答詢（LLM，未設定則罐頭）
         void helperSmartReply(room, text, isQuestion(text), conn.nickname)
       }
     }

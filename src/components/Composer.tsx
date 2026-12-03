@@ -66,6 +66,20 @@ export function Composer({ typingHint, mathMode, onSend, onSendSticker, onSendIm
     })
   }
 
+  function callHelper() {
+    const mention = '@小幫手 '
+    if (!text.trim()) {
+      update(mention)
+      requestAnimationFrame(() => {
+        const el = inputRef.current
+        el?.focus()
+        if (el) el.setSelectionRange(el.value.length, el.value.length)
+      })
+      return
+    }
+    insertEmoji(mention)
+  }
+
   function handlePaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
     const items = event.clipboardData?.items
     if (!items) return
@@ -118,6 +132,9 @@ export function Composer({ typingHint, mathMode, onSend, onSendSticker, onSendIm
           onClick={() => { setShowSticker((p) => !p); setShowEmoji(false) }}
         >
           🎉
+        </button>
+        <button type="button" className="icon-btn helper-btn" title="呼叫小幫手（插入 @小幫手）" onClick={callHelper}>
+          🤖
         </button>
         <button type="button" className="icon-btn image-toggle" title="上傳圖片" onClick={() => fileRef.current?.click()}>
           📎
