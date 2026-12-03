@@ -938,6 +938,27 @@ function handleClientMsg(conn: UserConn, raw: string): void {
     return
   }
 
+  /** 清空房間訊息紀錄：記憶體與 Supabase/JSON 皆刪除（限房間成員，廣播系統訊息告知） */
+  if (msg.type === 'room:clear') {
+    const room = rooms.get(msg.roomId)
+    if (!room || !room.members.has(conn.userId)) {
+      send(conn, { type: 'error', message: '你不在這個房間' })
+      return
+    }
+    room.messages = []
+    if (db) {
+      void db.deleteMessages(room.id).catch((error) => {
+        console.error('[chat] 清空訊息紀錄失敗', error instanceof Error ? error.message : error)
+      })
+    } else {
+      // JSON 模式：記憶體已清空，下一次 scheduleSave 會寫入 store.json
+      scheduleSave()
+    }
+    postSystemMessage(room, `${conn.nickname} 清空了此房間的訊息紀錄`)
+    broadcast(room.members.keys(), { type: 'rooms', rooms: roomSummaries() })
+    return
+  }
+
   if (msg.type === 'chat') {
     const room = rooms.get(msg.roomId)
     if (!room || !room.members.has(conn.userId)) {

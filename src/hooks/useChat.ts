@@ -376,6 +376,13 @@ export function useChat() {
     }
   }, [])
 
+  const clearMessages = useCallback(
+    (roomId: string) => {
+      send({ type: 'room:clear', roomId })
+    },
+    [send],
+  )
+
   const sendChat = useCallback(
     (text: string) => {
       const roomId = activeRoomRef.current
@@ -520,6 +527,7 @@ export function useChat() {
     openRoom,
     createRoom,
     leaveRoom,
+    clearMessages,
     sendChat,
     sendSticker,
     uploadAndSendImage,

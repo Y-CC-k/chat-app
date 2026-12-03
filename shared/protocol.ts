@@ -52,6 +52,7 @@ export type ClientMsg =
   | { type: 'room:create'; name: string }
   | { type: 'room:join'; roomId: string }
   | { type: 'room:leave'; roomId: string }
+  | { type: 'room:clear'; roomId: string }
   | { type: 'bot'; roomId: string; enabled: boolean }
   | { type: 'tutor'; enabled: boolean; /** 要加入哪間主題教室（預設英文教室） */ subject?: 'english' | 'math' }
 

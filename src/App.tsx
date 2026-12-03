@@ -48,6 +48,7 @@ export default function App() {
         onTyping={chat.notifyTyping}
         onLeave={chat.leaveRoom}
         onLogout={chat.logout}
+        onClearMessages={chat.clearMessages}
       />
       <NewRoomModal open={modalOpen} onClose={() => setModalOpen(false)} onCreate={handleCreateRoom} />
     </div>

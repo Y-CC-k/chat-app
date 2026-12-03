@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ENGLISH_ROOM_ID, LOBBY_ID, MATH_ROOM_ID, type ChatMessage, type RoomSummary, type ServerUser } from '@shared/protocol'
 import type { TypingUser } from '../hooks/useChat'
 import { Avatar } from './Avatar'
@@ -19,6 +19,7 @@ interface ChatWindowProps {
   onTyping: () => void
   onLeave: (roomId: string) => void
   onLogout: () => void
+  onClearMessages?: (roomId: string) => void
 }
 
 export function ChatWindow({
@@ -34,8 +35,10 @@ export function ChatWindow({
   onTyping,
   onLeave,
   onLogout,
+  onClearMessages,
 }: ChatWindowProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  const [confirmClear, setConfirmClear] = useState(false)
 
   // 新訊息時自動捲至底部
   useEffect(() => {
@@ -54,6 +57,8 @@ export function ChatWindow({
   const typingHint =
     typingUsers.length > 0 ? `${typingUsers.map((t) => t.nickname).slice(0, 3).join('、')} 正在輸入…` : null
 
+  const isLobby = room.id === LOBBY_ID
+
   return (
     <main className="chat-window">
       <header className="chat-header">
@@ -69,6 +74,29 @@ export function ChatWindow({
           ))}
           {room.members.length > 5 && <span className="member-more">+{room.members.length - 5}</span>}
         </div>
+        {isLobby && onClearMessages && (
+          <>
+            <button
+              type="button"
+              className="btn-ghost clear-btn"
+              title="清空大廳訊息紀錄"
+              onClick={() => setConfirmClear(true)}
+            >
+              🗑️ 清空大廳
+            </button>
+            {confirmClear && (
+              <div className="confirm-banner">
+                確定要清空大廳訊息紀錄嗎？這個動作無法復原。
+                <button type="button" className="btn-ghost clear-confirm" onClick={() => { onClearMessages(room.id); setConfirmClear(false) }}>
+                  確定
+                </button>
+                <button type="button" className="btn-ghost clear-cancel" onClick={() => setConfirmClear(false)}>
+                  取消
+                </button>
+              </div>
+            )}
+          </>
+        )}
         <button
           type="button"
           className="btn-ghost mail-btn"

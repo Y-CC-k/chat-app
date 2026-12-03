@@ -182,6 +182,11 @@ class SupabaseStore {
     await this.rest('DELETE', `chat_rooms?id=eq.${encodeURIComponent(roomId)}`)
   }
 
+  /** 刪除指定房間的所有訊息紀錄（房間本身保留） */
+  async deleteMessages(roomId: string): Promise<void> {
+    await this.rest('DELETE', `chat_messages?room_id=eq.${encodeURIComponent(roomId)}`)
+  }
+
   /** 新增一則訊息（含系統訊息；id 重複時合併寫入，具幂等性） */
   async insertMessage(message: ChatMessage): Promise<void> {
     await this.rest('POST', 'chat_messages', [messageToRow(message)])

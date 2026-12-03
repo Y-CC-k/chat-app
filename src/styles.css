@@ -545,6 +545,49 @@ ul {
   border-color: rgba(34, 211, 160, 0.35);
 }
 
+/* 清空大廳：確認橫幅 */
+.confirm-banner {
+  margin: 8px 20px 0;
+  padding: 10px 14px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clear-btn {
+  color: var(--danger);
+}
+
+.clear-btn:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.clear-confirm {
+  color: var(--danger);
+  margin-left: 6px;
+}
+
+.clear-confirm:hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.clear-cancel {
+  color: var(--text-soft);
+  margin-left: 6px;
+}
+
+.clear-cancel:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
 .chat-scroll {
   flex: 1;
   overflow-y: auto;
