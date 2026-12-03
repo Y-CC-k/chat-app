@@ -52,7 +52,6 @@ export type ClientMsg =
   | { type: 'room:create'; name: string }
   | { type: 'room:join'; roomId: string }
   | { type: 'room:leave'; roomId: string }
-  | { type: 'room:clear'; roomId: string }
   | { type: 'bot'; roomId: string; enabled: boolean }
   | { type: 'tutor'; enabled: boolean; /** 要加入哪間主題教室（預設英文教室） */ subject?: 'english' | 'math' }
 
@@ -66,7 +65,6 @@ export type ServerMsg =
   | { type: 'typing'; roomId: string; userId: string; nickname: string; typing: boolean }
   | { type: 'audio'; roomId: string; messageId: string; data: string; voice: 'en' | 'zh' }
   | { type: 'room:closed'; roomId: string; reason: string }
-  | { type: 'room:cleared'; roomId: string }
   | { type: 'error'; message: string }
 
 /** 每一間房保留的訊息上限 */

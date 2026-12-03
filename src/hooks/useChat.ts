@@ -273,12 +273,7 @@ export function useChat() {
         showStatusError(`🚪 ${msg.reason}`)
         break
       }
-      case 'room:cleared': {
-        // 訊息已清空：清除本地該房間訊息與未讀數
-        setMessages((prev) => ({ ...prev, [msg.roomId]: [] }))
-        setUnread((prev) => ({ ...prev, [msg.roomId]: 0 }))
-        break
-      }
+      // 個人清除完全在前端處理，不需伺服器回應
       case 'error':
         // 自動回上次的房間失敗（例如房間已解散）且還沒進任何房間 → 退回大廳
         if (!activeRoomRef.current) {
@@ -382,11 +377,13 @@ export function useChat() {
     }
   }, [])
 
-  const clearMessages = useCallback(
+  /** 個人清除：只清自己畫面的訊息與未讀數，不通知伺服器，別人不受影響 */
+  const clearLocalMessages = useCallback(
     (roomId: string) => {
-      send({ type: 'room:clear', roomId })
+      setMessages((prev) => ({ ...prev, [roomId]: [] }))
+      setUnread((prev) => ({ ...prev, [roomId]: 0 }))
     },
-    [send],
+    [],
   )
 
   const sendChat = useCallback(
@@ -533,7 +530,7 @@ export function useChat() {
     openRoom,
     createRoom,
     leaveRoom,
-    clearMessages,
+    clearLocalMessages,
     sendChat,
     sendSticker,
     uploadAndSendImage,

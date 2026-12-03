@@ -19,7 +19,7 @@ interface ChatWindowProps {
   onTyping: () => void
   onLeave: (roomId: string) => void
   onLogout: () => void
-  onClearMessages?: (roomId: string) => void
+  onClearLocalMessages?: (roomId: string) => void
 }
 
 export function ChatWindow({
@@ -35,7 +35,7 @@ export function ChatWindow({
   onTyping,
   onLeave,
   onLogout,
-  onClearMessages,
+  onClearLocalMessages,
 }: ChatWindowProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
@@ -74,20 +74,20 @@ export function ChatWindow({
           ))}
           {room.members.length > 5 && <span className="member-more">+{room.members.length - 5}</span>}
         </div>
-        {isLobby && onClearMessages && (
+        {isLobby && onClearLocalMessages && (
           <>
             <button
               type="button"
               className="btn-ghost clear-btn"
-              title="清空大廳訊息紀錄"
+              title="清除你畫面上的大廳訊息（只影響你自己）"
               onClick={() => setConfirmClear(true)}
             >
-              🗑️ 清空大廳
+              🗑️ 清除我的畫面
             </button>
             {confirmClear && (
               <div className="confirm-banner">
-                確定要清空大廳訊息紀錄嗎？這個動作無法復原。
-                <button type="button" className="btn-ghost clear-confirm" onClick={() => { onClearMessages(room.id); setConfirmClear(false) }}>
+                確定要清除你畫面上的大廳訊息嗎？這只會清除你自己的畫面，別人仍可看到。
+                <button type="button" className="btn-ghost clear-confirm" onClick={() => { onClearLocalMessages(room.id); setConfirmClear(false) }}>
                   確定
                 </button>
                 <button type="button" className="btn-ghost clear-cancel" onClick={() => setConfirmClear(false)}>
