@@ -66,6 +66,7 @@ export type ServerMsg =
   | { type: 'typing'; roomId: string; userId: string; nickname: string; typing: boolean }
   | { type: 'audio'; roomId: string; messageId: string; data: string; voice: 'en' | 'zh' }
   | { type: 'room:closed'; roomId: string; reason: string }
+  | { type: 'room:cleared'; roomId: string }
   | { type: 'error'; message: string }
 
 /** 每一間房保留的訊息上限 */

@@ -273,6 +273,12 @@ export function useChat() {
         showStatusError(`🚪 ${msg.reason}`)
         break
       }
+      case 'room:cleared': {
+        // 訊息已清空：清除本地該房間訊息與未讀數
+        setMessages((prev) => ({ ...prev, [msg.roomId]: [] }))
+        setUnread((prev) => ({ ...prev, [msg.roomId]: 0 }))
+        break
+      }
       case 'error':
         // 自動回上次的房間失敗（例如房間已解散）且還沒進任何房間 → 退回大廳
         if (!activeRoomRef.current) {

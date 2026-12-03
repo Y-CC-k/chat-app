@@ -956,6 +956,7 @@ function handleClientMsg(conn: UserConn, raw: string): void {
     }
     postSystemMessage(room, `${conn.nickname} 清空了此房間的訊息紀錄`)
     broadcast(room.members.keys(), { type: 'rooms', rooms: roomSummaries() })
+    send(conn, { type: 'room:cleared', roomId: room.id })
     return
   }
 
