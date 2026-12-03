@@ -514,6 +514,14 @@ ul {
   background: #fdeaea;
 }
 
+.mail-btn {
+  color: var(--text-soft);
+}
+
+.mail-btn:hover {
+  background: #eef0f2;
+}
+
 .chat-scroll {
   flex: 1;
   overflow-y: auto;

@@ -69,6 +69,14 @@ export function ChatWindow({
           ))}
           {room.members.length > 5 && <span className="member-more">+{room.members.length - 5}</span>}
         </div>
+        <button
+          type="button"
+          className="btn-ghost mail-btn"
+          title="以網頁另開啟校內 Gmail（st.tc.edu.tw）"
+          onClick={() => window.open('https://mail.google.com/a/st.tc.edu.tw', '_blank', 'noopener,noreferrer')}
+        >
+          ✉️ 寄信
+        </button>
         {room.id !== LOBBY_ID && (
           <button type="button" className="btn-ghost leave-btn" onClick={() => onLeave(room.id)}>
             退出房間
