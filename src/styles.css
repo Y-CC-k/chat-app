@@ -1,18 +1,18 @@
-/* ── 基礎：柔和膠囊 × 深色科技風 ── */
+/* ── 基礎：柔和膠囊 × 淺色科技感 ── */
 :root {
-  --green: #22d3a0;
-  --green-dark: #16a37a;
-  --green-light: rgba(34, 211, 160, 0.14);
-  --chat-bg: #0b0f14;
-  --panel: #121821;
-  --panel-soft: #171f2b;
-  --line: rgba(148, 163, 184, 0.22);
-  --text: #e6edf6;
-  --text-soft: #9aa7b8;
-  --own-bubble: linear-gradient(135deg, #22d3a0 0%, #2dd4bf 100%);
-  --danger: #ff6b6b;
-  --glow: rgba(34, 211, 160, 0.35);
-  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --green: #10b981;
+  --green-dark: #0f9d77;
+  --green-light: rgba(16, 185, 129, 0.12);
+  --chat-bg: #f5f7fb;
+  --panel: #ffffff;
+  --panel-soft: #f8fafc;
+  --line: rgba(15, 23, 42, 0.08);
+  --text: #0f172a;
+  --text-soft: #64748b;
+  --own-bubble: linear-gradient(135deg, #34d399 0%, #2dd4bf 100%);
+  --danger: #ef4444;
+  --glow: rgba(16, 185, 129, 0.22);
+  --shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
 
   font-family:
     ui-sans-serif,
@@ -42,8 +42,8 @@ body,
 
 body {
   background:
-    radial-gradient(1200px 600px at 10% 0%, rgba(34, 211, 160, 0.08), transparent 60%),
-    radial-gradient(900px 500px at 90% 10%, rgba(59, 130, 246, 0.06), transparent 55%),
+    radial-gradient(1200px 600px at 10% 0%, rgba(16, 185, 129, 0.10), transparent 60%),
+    radial-gradient(900px 500px at 90% 10%, rgba(59, 130, 246, 0.08), transparent 55%),
     var(--chat-bg);
 }
 
@@ -220,7 +220,7 @@ ul {
 .sidebar {
   width: 330px;
   flex-shrink: 0;
-  background: linear-gradient(180deg, rgba(18,24,33,0.98) 0%, rgba(14,19,27,0.98) 100%);
+  background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(248,250,252,0.98) 100%);
   border: 1px solid var(--line);
   border-radius: 20px;
   display: flex;
@@ -306,11 +306,11 @@ ul {
 }
 
 .room-item:hover {
-  background: #f5f6f7;
+  background: rgba(15, 23, 42, 0.04);
 }
 
 .room-item.active {
-  background: var(--green-light);
+  background: rgba(16, 185, 129, 0.12);
 }
 
 .room-item-main {
@@ -372,7 +372,7 @@ ul {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: linear-gradient(180deg, rgba(12,16,22,0.92) 0%, rgba(10,14,20,0.98) 100%);
+  background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(245,247,251,0.98) 100%);
   border: 1px solid var(--line);
   border-radius: 20px;
   overflow: hidden;
@@ -387,7 +387,7 @@ ul {
 
 .chat-header {
   height: 68px;
-  background: rgba(18, 24, 33, 0.92);
+  background: rgba(255, 255, 255, 0.86);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -626,17 +626,17 @@ ul {
 
 .own-bubble {
   background: var(--own-bubble);
-  color: #06110d;
+  color: #05352b;
   border-bottom-right-radius: 6px;
-  box-shadow: 0 10px 26px rgba(34, 211, 160, 0.18);
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.18);
 }
 
 .other-bubble {
-  background: rgba(255, 255, 255, 0.06);
+  background: #ffffff;
   color: var(--text);
   border: 1px solid var(--line);
   border-bottom-left-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
 /* ── 錯誤提示 ── */
