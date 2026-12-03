@@ -1,17 +1,21 @@
-/* ── 基礎 ── */
+/* ── 基礎：柔和膠囊 × 深色科技風 ── */
 :root {
-  --green: #06c755;
-  --green-dark: #05a846;
-  --green-light: #e8f9ef;
-  --chat-bg: #f1f3f5;
-  --panel: #ffffff;
-  --line: #e5e8eb;
-  --text: #22262b;
-  --text-soft: #7a8087;
-  --own-bubble: #06c755;
-  --danger: #ec4444;
+  --green: #22d3a0;
+  --green-dark: #16a37a;
+  --green-light: rgba(34, 211, 160, 0.14);
+  --chat-bg: #0b0f14;
+  --panel: #121821;
+  --panel-soft: #171f2b;
+  --line: rgba(148, 163, 184, 0.22);
+  --text: #e6edf6;
+  --text-soft: #9aa7b8;
+  --own-bubble: linear-gradient(135deg, #22d3a0 0%, #2dd4bf 100%);
+  --danger: #ff6b6b;
+  --glow: rgba(34, 211, 160, 0.35);
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
 
   font-family:
+    ui-sans-serif,
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -36,6 +40,13 @@ body,
   margin: 0;
 }
 
+body {
+  background:
+    radial-gradient(1200px 600px at 10% 0%, rgba(34, 211, 160, 0.08), transparent 60%),
+    radial-gradient(900px 500px at 90% 10%, rgba(59, 130, 246, 0.06), transparent 55%),
+    var(--chat-bg);
+}
+
 button {
   font: inherit;
   border: none;
@@ -55,6 +66,9 @@ ul {
   height: 100vh;
   display: flex;
   overflow: hidden;
+  gap: 12px;
+  padding: 12px;
+  background: transparent;
 }
 
 /* ── 頭像 ── */
@@ -202,22 +216,24 @@ ul {
   cursor: not-allowed;
 }
 
-/* ── 側邊欄 ── */
+/* ── 側邊欄：柔和膠囊 × 深色科技風 ── */
 .sidebar {
   width: 330px;
   flex-shrink: 0;
-  background: var(--panel);
-  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(18,24,33,0.98) 0%, rgba(14,19,27,0.98) 100%);
+  border: 1px solid var(--line);
+  border-radius: 20px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
 .sidebar-user {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 16px 16px 14px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -350,13 +366,17 @@ ul {
   flex-shrink: 0;
 }
 
-/* ── 聊天視窗 ── */
+/* ── 聊天視窗：柔和膠囊 × 深色科技風 ── */
 .chat-window {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: var(--chat-bg);
+  background: linear-gradient(180deg, rgba(12,16,22,0.92) 0%, rgba(10,14,20,0.98) 100%);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
 .chat-window.empty {
@@ -366,14 +386,15 @@ ul {
 }
 
 .chat-header {
-  height: 62px;
-  background: var(--panel);
+  height: 68px;
+  background: rgba(18, 24, 33, 0.92);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 0 18px;
+  padding: 0 20px;
   flex-shrink: 0;
+  backdrop-filter: blur(8px);
 }
 
 .chat-header-info {
@@ -507,11 +528,12 @@ ul {
 }
 
 .leave-btn {
-  color: var(--danger);
+  color: #ff8a8a;
 }
 
 .leave-btn:hover {
-  background: #fdeaea;
+  background: rgba(255, 107, 107, 0.12);
+  border-color: rgba(255, 107, 107, 0.35);
 }
 
 .mail-btn {
@@ -519,7 +541,8 @@ ul {
 }
 
 .mail-btn:hover {
-  background: #eef0f2;
+  background: rgba(34, 211, 160, 0.12);
+  border-color: rgba(34, 211, 160, 0.35);
 }
 
 .chat-scroll {
@@ -603,15 +626,17 @@ ul {
 
 .own-bubble {
   background: var(--own-bubble);
-  color: #fff;
-  border-bottom-right-radius: 4px;
+  color: #06110d;
+  border-bottom-right-radius: 6px;
+  box-shadow: 0 10px 26px rgba(34, 211, 160, 0.18);
 }
 
 .other-bubble {
-  background: #fff;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--text);
-  border-bottom-left-radius: 4px;
-  box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 /* ── 錯誤提示 ── */
@@ -767,28 +792,34 @@ ul {
 
 .btn-ghost {
   padding: 9px 16px;
-  border-radius: 10px;
+  border-radius: 999px;
   color: var(--text-soft);
   font-size: 14px;
-  transition: background 0.12s;
+  transition: background 0.12s, box-shadow 0.12s, color 0.12s;
+  border: 1px solid transparent;
 }
 
 .btn-ghost:hover {
-  background: #eef0f2;
+  background: rgba(34, 211, 160, 0.12);
+  color: var(--text);
+  border-color: rgba(34, 211, 160, 0.35);
+  box-shadow: 0 0 0 4px rgba(34, 211, 160, 0.08);
 }
 
 .btn-primary {
   padding: 9px 20px;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--green);
-  color: #fff;
+  color: #07110d;
   font-weight: 700;
   font-size: 14px;
-  transition: background 0.15s;
+  transition: transform 0.12s, filter 0.12s;
+  box-shadow: 0 8px 22px rgba(34, 211, 160, 0.22);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--green-dark);
+  filter: brightness(1.05);
+  transform: translateY(-1px);
 }
 
 .btn-primary:disabled {
