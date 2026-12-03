@@ -75,6 +75,7 @@ export function Composer({ typingHint, mathMode, onSend, onSendSticker, onSendIm
         el?.focus()
         if (el) el.setSelectionRange(el.value.length, el.value.length)
       })
+      send()
       return
     }
     insertEmoji(mention)

@@ -583,69 +583,78 @@ async function deliverTts(room: Room, message: ChatMessage, voice: 'en' | 'zh'):
 
 /** 小幫手智慧回覆：有 LLM 就走 LLM，失敗退回罐頭回覆；問答同時另存記錄 */
 async function helperSmartReply(room: Room, questionText: string, question: boolean, asker: string): Promise<void> {
-  const context: { role: 'user' | 'assistant'; content: string }[] = []
-  for (const m of room.messages.slice(-14)) {
-    if (m.kind !== 'chat') continue
-    if (m.senderId === BOT_USER_ID) {
-      context.push({ role: 'assistant', content: m.text })
-    } else {
-      context.push({ role: 'user', content: `${m.senderName}：${m.text}` })
+  try {
+    const context: { role: 'user' | 'assistant'; content: string }[] = []
+    for (const m of room.messages.slice(-14)) {
+      if (m.kind !== 'chat') continue
+      if (m.senderId === BOT_USER_ID) {
+        context.push({ role: 'assistant', content: m.text })
+      } else {
+        context.push({ role: 'user', content: `${m.senderName}：${m.text}` })
+      }
     }
-  }
-  // 學校事情查證：即時抓學校網站（佈告欄／行事曆）→ 教育局網站，把真資料交給 LLM
-  let systemPrompt = HELPER_SYSTEM_PROMPT
-  const webParts: string[] = []
-  const wantsSchool = isSchoolInfoQuestion(questionText)
-  const cal = isCalendarQuestion(questionText) ? await schoolCalendarContext() : null
-  if (cal) webParts.push(cal)
-  const info = await schoolWebContext(questionText)
-  if (info) webParts.push(info)
-  // 天氣：Open-Meteo 即時天氣（清水區）
-  const w = await weatherContext(questionText)
-  if (w) webParts.push(w)
-  // 非學校問題：網路搜尋補充資料（best-effort）
-  if (!wantsSchool) {
-    const ws = await webSearch(questionText)
-    if (ws) webParts.push(ws)
-  }
-  if (webParts.length > 0) {
-    systemPrompt += `\n\n以下是剛剛即時從「學校網站／教育局網站」查到的參考資料，回答時以資料為準，資料裡沒有的細節不可編造：\n\n${webParts.join('\n\n')}`
-  }
-  botTyping(room, HELPER, true)
-  let answer = LLM.length > 0 ? await llmChatChain(LLM, [{ role: 'system', content: systemPrompt }, ...context], 800) : null
-  botTyping(room, HELPER, false)
-  if (answer) {
-    // 長度原則：不超過 500 字（超過則截到最後一個換行，避免切斷句子）
-    if (answer.length > 550) {
-      let cut = answer.slice(0, 500)
-      const lastNl = cut.lastIndexOf('\n')
-      if (lastNl > 200) cut = cut.slice(0, lastNl)
-      answer = cut.trimEnd() + '…'
+    // 學校事情查證：即時抓學校網站（佈告欄／行事曆）→ 教育局網站，把真資料交給 LLM
+    let systemPrompt = HELPER_SYSTEM_PROMPT
+    const webParts: string[] = []
+    const wantsSchool = isSchoolInfoQuestion(questionText)
+    const cal = isCalendarQuestion(questionText) ? await schoolCalendarContext() : null
+    if (cal) webParts.push(cal)
+    const info = await schoolWebContext(questionText)
+    if (info) webParts.push(info)
+    // 天氣：Open-Meteo 即時天氣（清水區）
+    const w = await weatherContext(questionText)
+    if (w) webParts.push(w)
+    // 非學校問題：網路搜尋補充資料（best-effort）
+    if (!wantsSchool) {
+      const ws = await webSearch(questionText)
+      if (ws) webParts.push(ws)
     }
-    botDeliver(room, answer)
-    logBotQa(questionText, answer, 'llm', asker, room.name)
-    return
-  }
-  // 沒有 LLM 或呼叫失敗：能查到的真資料直接念出來（行事曆 → 學校公告 → 罐頭）
-  if (isCalendarQuestion(questionText)) {
-    const plain = await calendarPlainAnswer()
-    if (plain) {
-      botDeliver(room, limitReply(plain))
-      logBotQa(questionText, plain, 'fallback', asker, room.name)
+    if (webParts.length > 0) {
+      systemPrompt += `\n\n以下是剛剛即時從「學校網站／教育局網站」查到的參考資料，回答時以資料為準，資料裡沒有的細節不可編造：\n\n${webParts.join('\n\n')}`
+    }
+    botTyping(room, HELPER, true)
+    let answer = LLM.length > 0 ? await llmChatChain(LLM, [{ role: 'system', content: systemPrompt }, ...context], 800) : null
+    botTyping(room, HELPER, false)
+    if (answer) {
+      // 長度原則：不超過 500 字（超過則截到最後一個換行，避免切斷句子）
+      if (answer.length > 550) {
+        let cut = answer.slice(0, 500)
+        const lastNl = cut.lastIndexOf('\n')
+        if (lastNl > 200) cut = cut.slice(0, lastNl)
+        answer = cut.trimEnd() + '…'
+      }
+      botDeliver(room, answer)
+      logBotQa(questionText, answer, 'llm', asker, room.name)
       return
     }
-  }
-  if (isSchoolInfoQuestion(questionText)) {
-    const board = await schoolBoardPlainAnswer()
-    if (board) {
-      botDeliver(room, limitReply(board))
-      logBotQa(questionText, board, 'fallback', asker, room.name)
-      return
+    // 沒有 LLM 或呼叫失敗：能查到的真資料直接念出來（行事曆 → 學校公告 → 罐頭）
+    if (isCalendarQuestion(questionText)) {
+      const plain = await calendarPlainAnswer()
+      if (plain) {
+        botDeliver(room, limitReply(plain))
+        logBotQa(questionText, plain, 'fallback', asker, room.name)
+        return
+      }
     }
+    if (isSchoolInfoQuestion(questionText)) {
+      const board = await schoolBoardPlainAnswer()
+      if (board) {
+        botDeliver(room, limitReply(board))
+        logBotQa(questionText, board, 'fallback', asker, room.name)
+        return
+      }
+    }
+    const fallback = question ? fallbackReply() : greetingReply()
+    botDeliver(room, limitReply(fallback))
+    logBotQa(questionText, fallback, 'fallback', asker, room.name)
+  } catch (error) {
+    // 外部查詢／LLM 失敗時，仍給使用者一個回覆，避免呼叫小幫手沒有任何反應
+    botTyping(room, HELPER, false)
+    const fallback = question ? fallbackReply() : greetingReply()
+    botDeliver(room, limitReply(fallback))
+    logBotQa(questionText, fallback, 'fallback', asker, room.name)
+    console.error('[chat] helperSmartReply 失敗', error instanceof Error ? error.message : error)
   }
-  const fallback = question ? fallbackReply() : greetingReply()
-  botDeliver(room, limitReply(fallback))
-  logBotQa(questionText, fallback, 'fallback', asker, room.name)
 }
 
 /** 公開版 bot 回覆：先顯示「正在輸入」，延遲後播給全房間並存入歷史 */
