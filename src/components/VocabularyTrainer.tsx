@@ -169,6 +169,8 @@ export function VocabularyTrainer() {
   const autoSpeakRef = useRef(autoSpeak)
   const mountedRef = useRef(true)
   const speakTimerRef = useRef<number | null>(null)
+  /** 每輪開始時的中文招呼：等第一題出現時一起排進語音序列，避免被截斷 */
+  const pendingGreetingRef = useRef<string | null>(null)
 
   useEffect(() => {
     autoSpeakRef.current = autoSpeak
@@ -293,6 +295,8 @@ export function VocabularyTrainer() {
       setAnswered(false)
       setHintUsed(false)
       setInput('')
+      stopSpeaking()
+      setSpeaking(false)
       messageIdRef.current += 1
       setMessages([
         {
@@ -301,16 +305,10 @@ export function VocabularyTrainer() {
           text: `嗨！我是英文助教 🤖\n我們用「聽句子 → 填單字」來練習 ${source.gradeName}第 ${weekData.week} 週的單字。\n準備好就開始吧！`,
         },
       ])
-      // 招呼語用中文語音；之後的題目句子用英文語音
-      speakIfAuto([
-        {
-          text: `嗨！我是英文助教。我們用聽句子、填單字來練習 ${source.gradeName}第 ${weekData.week} 週的單字。準備好就開始吧！`,
-          lang: 'zh-TW',
-          rate: 0.95,
-        },
-      ])
+      // 中文招呼排進第一題的語音序列：先中文招呼，再英文題目
+      pendingGreetingRef.current = `嗨！我是英文助教。我們用聽句子、填單字來練習 ${source.gradeName}第 ${weekData.week} 週的單字。準備好就開始吧！`
     },
-    [speakIfAuto],
+    [],
   )
 
   // 題庫或週次改變：重新開始一輪
@@ -342,7 +340,14 @@ export function VocabularyTrainer() {
       entry,
       text: `第 ${questionNo + 1} 題：請聽句子，把缺少的單字填進去。\n\n「${question.blanked}」\n\n提示：${entry.pos}「${entry.chinese}」`,
     })
-    speakIfAuto([{ text: entry.sentence, lang: 'en-US', rate: 0.88 }])
+    const parts: SpeechPart[] = []
+    if (pendingGreetingRef.current) {
+      parts.push({ text: pendingGreetingRef.current, lang: 'zh-TW', rate: 0.95 })
+      pendingGreetingRef.current = null
+    }
+    parts.push({ text: `Question ${questionNo + 1}.`, lang: 'en-US', rate: 0.9 })
+    parts.push({ text: entry.sentence, lang: 'en-US', rate: 0.88 })
+    speakIfAuto(parts)
   }, [data, week, questionNo, pushMessage, speakIfAuto])
 
   const checkAnswer = useCallback(
