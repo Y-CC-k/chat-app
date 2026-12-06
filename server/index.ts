@@ -77,6 +77,7 @@ import {
   wrongAnswerHint,
 } from './math'
 import { createSupabaseStore, loadSupabaseConfig, type ChatRoomRow } from './db'
+import { wordProblemFallbackReply } from './wordproblems'
 import { loadBlockedWords, maskSensitiveWords } from './moderation'
 
 // ── 型別 ──────────────────────────────────────────────────────────
@@ -730,9 +731,11 @@ async function mathSmartReply(room: Room, questionText: string, question: boolea
   botTyping(room, MATH_TUTOR, true)
   const answer = LLM.length > 0 ? await llmChatChain(LLM, [{ role: 'system', content: MATH_SYSTEM_PROMPT }, ...context], 120) : null
   botTyping(room, MATH_TUTOR, false)
-  const finalText = limitReply(answer ?? mathFallbackReply(question), 160)
+  // 沒有 LLM 時：優先從應用題罐題庫給針對性引導（不直接給答案），有題目就放寬長度上限
+  const wordProblem = answer === null ? wordProblemFallbackReply(questionText, question) : null
+  const finalText = limitReply(answer ?? wordProblem ?? mathFallbackReply(question), wordProblem ? 500 : 160)
   botDeliver(room, finalText, MATH_TUTOR)
-  logBotQa(questionText, finalText, 'math', asker, room.name)
+  logBotQa(questionText, finalText, wordProblem ? 'word-problem' : 'math', asker, room.name)
 }
 
 /** 處理「/」開頭的指令（不會廣播給其他人） */
