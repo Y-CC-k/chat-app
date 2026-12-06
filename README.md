@@ -104,16 +104,24 @@ bot 回覆前會先顯示「正在輸入…」延遲一陣子再回答，效果�
 - **API**：`window.ChatWidget.open() / close() / toggle() / config({ accent, nickname, ... })`。
 - 完整參數表與示範：部署後打開 `https://你的聊天室網址/widget-demo.html`。
 
-## 英文教室（翻譯工作台）🇺🇸
+## 英文教室（單字聊天 × 翻譯工作台）🇺🇸
 
-**英文教室是一間獨立的永久房間**（`english-room`，和大廳一樣永遠存在、不會解散）。進入後主畫面會變成**中英雙向翻譯工作台**（介面模式取自 chinese-translator 專案）：不再是聊天列，而是一個完整的翻譯工具。
+**英文教室是一間獨立的永久房間**（`english-room`，和大廳一樣永遠存在、不會解散）。進入後有兩個分頁：
 
-| 使用方式                       | 效果                                                                 |
-| ------------------------------ | -------------------------------------------------------------------- |
-| 點標頭「**🇺🇸 英文教室**」按鈕  | 直接加入／離開英文教室房（房間清單也有，大廳正後方）                 |
-| 輸入面板打中文字（或 🎤 說話） | 點「翻譯」得到英文，可複製、🔊 朗讀（語音男女聲可選、🐢🐇 語速可調） |
-| 切換「English → 中文」         | 反向翻譯，中文朗讀                                                   |
+| 分頁               | 功能                                                                 |
+| ------------------ | -------------------------------------------------------------------- |
+| 🗣️ **單字聊天**    | 機器人用句子語音引導，學生聽句子後填空單字，立即得到回饋             |
+| 🀄 **翻譯工作台**  | 中英雙向翻譯（介面模式取自 chinese-translator）、語音輸入與朗讀       |
 
+**單字聊天練習**
+- 可選 **3～6 年級、每學期 36 週**的單字（題庫來自 [Y-CC-k/1200](https://github.com/Y-CC-k/1200)）。
+- 每題機器人會唸出完整句子，畫面顯示挖空句子；學生輸入缺少的單字。
+- 第一次答錯給首字母／字數／中文意思提示並重唸句子；第二次答錯公布答案與完整句子。
+- 答對會顯示音標、詞性、中文與完整句子，並自動朗讀。
+- 支援「💡 提示」「🔊 重聽句子」「🐢 慢速」「🔁 重新開始」與答對率統計。
+- **題庫位置**：`public/vocab/grade3.json`～`grade6.json`，可直接編輯後重新部署；每筆包含 `word`、`phonetic`、`pos`、`chinese`、`sentence`。
+
+**翻譯工作台**
 - **翻譯引擎**：Google 翻譯公共端點（免金鑰），失敗自動退回 MyMemory。
 - **朗讀**：瀏覽器內建 Web Speech API，🎧 依輸出語言自動列男女聲（👩/👨 圖示），偏好記在 localStorage。
 - **語音輸入**：🎤 收完一段話自動填入輸入框（Chrome/Edge 支援）。
@@ -194,11 +202,13 @@ chat-app/
 ├─ server/db.ts          # Supabase 持久化（rooms/messages/faqs；未設定時退回 JSON）
 ├─ public/widget.js      # 浮動機器人外掛（其他網頁一行 script 嵌入；Shadow DOM）
 ├─ public/widget-demo.html # 外掛示範頁
+├─ public/vocab/         # 英文單字題庫 grade3~6.json（3～6 年級 × 36 週）
 ├─ server/smoke.mjs      # 端對端煙霧測試
 ├─ server/expiry-test.mjs # 聊天室逾時解散測試（配合 CHAT_ROOM_LIFETIME_MS）
 └─ src/
    ├─ hooks/useChat.ts   # 連線狀態機、rooms/messages/unread/typing/音訊快取、重連
    ├─ components/        # LoginScreen / Sidebar / ChatWindow / MessageList / Composer / NewRoomModal
+   │                     #   EnglishStudio（翻譯）／VocabularyTrainer（單字聊天練習）
    ├─ utils/speech.ts    # 語音播放改良（AI 語音轉址 + Web Speech API 備援）
    └─ styles.css         # LINE 風格樣式（品牌綠 #06c755）
 ```

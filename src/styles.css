@@ -1141,3 +1141,349 @@ ul {
   cursor: pointer;
   white-space: nowrap;
 }
+
+/* ═══ 英文教室：分頁（單字聊天 / 翻譯工作台） ═══ */
+.chat-scroll.english-mode {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+}
+
+.english-room {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.english-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px 0;
+  flex-shrink: 0;
+}
+
+.english-tabs button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+  transition: all 0.15s;
+}
+
+.english-tabs button:hover {
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--green-dark);
+}
+
+.english-tabs button.active {
+  background: var(--green-light);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: var(--green-dark);
+}
+
+.english-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.english-panel > * {
+  flex: 1;
+  min-height: 0;
+}
+
+.english-pane {
+  display: none;
+}
+
+.english-pane.active {
+  display: flex;
+}
+
+.english-pane > * {
+  flex: 1;
+  min-height: 0;
+}
+
+.english-panel .en-studio {
+  overflow-y: auto;
+}
+
+/* ═══ 英文單字聊天練習 ═══ */
+.vocab-trainer {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 12px 20px 16px;
+}
+
+.vt-top {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.vt-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vt-heading h2 {
+  font-size: 1.18rem;
+  margin: 0;
+}
+
+.vt-heading p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+}
+
+.vt-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vt-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.vt-controls select {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.vt-stats {
+  display: flex;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  flex-wrap: wrap;
+}
+
+.vt-stats span {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.vt-chat {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 4px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vt-msg {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.vt-msg.student {
+  justify-content: flex-end;
+}
+
+.vt-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vt-bubble {
+  max-width: 78%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 14px 4px;
+  padding: 10px 13px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.vt-msg.student .vt-bubble {
+  background: var(--own-bubble);
+  color: #fff;
+  border: none;
+  border-radius: 14px 14px 4px 14px;
+}
+
+.vt-text {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 0.92rem;
+  word-break: break-word;
+}
+
+.vt-audio-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vt-audio-actions button {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--green-dark);
+  background: var(--green-light);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.vt-next-row {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.vt-composer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vt-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.vt-input-row input {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  background: var(--panel);
+  min-width: 0;
+}
+
+.vt-input-row input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-light);
+}
+
+.vt-btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  background: var(--panel);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.vt-btn.primary {
+  background: var(--green);
+  color: #fff;
+}
+
+.vt-btn.primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vt-btn.ghost {
+  border-color: var(--line);
+  color: var(--text-soft);
+}
+
+.vt-btn.ghost:not(:disabled):hover {
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
+.vt-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vt-tools button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.vt-tools button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vt-tools button:not(:disabled):hover {
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
+.vt-auto {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.vt-tip {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  margin-left: auto;
+}
+
+.vt-placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-soft);
+}
+
+.vt-placeholder.error {
+  color: var(--danger);
+}
+
+@media (max-width: 700px) {
+  .vt-tip { display: none; }
+  .vt-bubble { max-width: 86%; }
+  .vt-tools button { padding: 5px 9px; }
+  .vocab-trainer { padding: 10px 12px 12px; }
+}

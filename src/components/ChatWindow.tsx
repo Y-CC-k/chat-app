@@ -5,6 +5,7 @@ import { Avatar } from './Avatar'
 import { MessageList } from './MessageList'
 import { Composer } from './Composer'
 import { EnglishStudio } from './EnglishStudio'
+import { VocabularyTrainer } from './VocabularyTrainer'
 
 interface ChatWindowProps {
   user: ServerUser
@@ -39,6 +40,7 @@ export function ChatWindow({
 }: ChatWindowProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
+  const [englishTab, setEnglishTab] = useState<'vocab' | 'studio'>('vocab')
 
   // 新訊息時自動捲至底部
   useEffect(() => {
@@ -117,9 +119,37 @@ export function ChatWindow({
         )}
       </header>
 
-      <div className="chat-scroll" ref={scrollRef}>
+      <div
+        className={`chat-scroll${room.id === ENGLISH_ROOM_ID ? ' english-mode' : ''}`}
+        ref={scrollRef}
+      >
         {room.id === ENGLISH_ROOM_ID ? (
-          <EnglishStudio />
+          <div className="english-room">
+            <div className="english-tabs">
+              <button
+                type="button"
+                className={englishTab === 'vocab' ? 'active' : ''}
+                onClick={() => setEnglishTab('vocab')}
+              >
+                🗣️ 單字聊天
+              </button>
+              <button
+                type="button"
+                className={englishTab === 'studio' ? 'active' : ''}
+                onClick={() => setEnglishTab('studio')}
+              >
+                🀄 翻譯工作台
+              </button>
+            </div>
+            <div className="english-panel">
+              <div className={`english-pane${englishTab === 'vocab' ? ' active' : ''}`}>
+                <VocabularyTrainer />
+              </div>
+              <div className={`english-pane${englishTab === 'studio' ? ' active' : ''}`}>
+                <EnglishStudio />
+              </div>
+            </div>
+          </div>
         ) : (
           <MessageList messages={messages} user={user} audio={audio} />
         )}
